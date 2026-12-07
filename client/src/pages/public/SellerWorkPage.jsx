@@ -188,7 +188,7 @@ export default function SellerWorkPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#A46A4E] px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#8E573D] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#A46A4E] px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#8E573D] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <ImagePlus size={18} />
               {isSubmitting ? 'Uploading...' : 'Upload work'}
