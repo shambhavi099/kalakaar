@@ -3,6 +3,20 @@ import { artists as demoArtists, demoCategories } from '../data/artists';
 
 const useDemoData = import.meta.env.DEV;
 
+function sortRecommendedArtists(artists) {
+  const artistsWithReviews = artists.filter(artist => Number(artist.reviewCount) > 0);
+  if (!artistsWithReviews.length) {
+    return [...artists].sort((a, b) => b.rating - a.rating);
+  }
+
+  const priorRating = artistsWithReviews.reduce((total, artist) => total + artist.rating, 0) / artistsWithReviews.length;
+  const score = artist => {
+    const reviewCount = Number(artist.reviewCount) || 0;
+    return (reviewCount * artist.rating + 5 * priorRating) / (reviewCount + 5);
+  };
+  return [...artists].sort((a, b) => score(b) - score(a) || Number(b.reviewCount || 0) - Number(a.reviewCount || 0));
+}
+
 export function normalizeArtist(artist) {
   const services = artist.services || [];
   const portfolio = artist.portfolio || artist.portfolioPreview || [];
@@ -71,7 +85,9 @@ export async function getArtists(filters = {}) {
       price_low: (a, b) => a.price - b.price,
       price_high: (a, b) => b.price - a.price
     };
-    const sorted = [...matches].sort(comparators[filters.sort] || (() => 0));
+    const sorted = filters.sort === 'recommended'
+      ? sortRecommendedArtists(matches)
+      : [...matches].sort(comparators[filters.sort] || (() => 0));
     const page = Math.max(1, Number(filters.page) || 1);
     const limit = Math.max(1, Number(filters.limit) || sorted.length || 1);
     const offset = (page - 1) * limit;

@@ -195,6 +195,15 @@ function matchesArtistFilters(profile, filters) {
 }
 
 function sortArtists(artists, sort) {
+  const artistsWithReviews = artists.filter((artist) => artist.reviewCount > 0);
+  const priorRating = artistsWithReviews.length
+    ? artistsWithReviews.reduce((total, artist) => total + artist.averageRating, 0) / artistsWithReviews.length
+    : null;
+  const getRecommendationScore = (artist) => {
+    if (priorRating === null) return artist.averageRating;
+    const reviewCount = artist.reviewCount;
+    return (reviewCount * artist.averageRating + 5 * priorRating) / (reviewCount + 5);
+  };
   const comparators = {
     rating: (a, b) => b.averageRating - a.averageRating || b.reviewCount - a.reviewCount,
     price_low: (a, b) => (a.startingPrice ?? Number.MAX_SAFE_INTEGER) - (b.startingPrice ?? Number.MAX_SAFE_INTEGER),
@@ -202,7 +211,9 @@ function sortArtists(artists, sort) {
     newest: (a, b) => b.createdAtMillis - a.createdAtMillis,
     popular: (a, b) => b.popularity - a.popularity || b.reviewCount - a.reviewCount
   };
-  const compare = comparators[sort] || comparators.newest;
+  const compare = sort === 'recommended'
+    ? (a, b) => getRecommendationScore(b) - getRecommendationScore(a) || b.reviewCount - a.reviewCount
+    : comparators[sort] || comparators.newest;
   return artists.sort((a, b) => compare(a, b) || a.artistId.localeCompare(b.artistId));
 }
 

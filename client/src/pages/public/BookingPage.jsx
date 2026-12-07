@@ -5,8 +5,6 @@ import useAuth from '../../context/useAuth';
 import { getArtist } from '../../api/marketplace';
 import { createBooking } from '../../api/customer';
 
-const useDemoData = import.meta.env.DEV;
-
 function getTodayDate() {
   const today = new Date();
   const year = today.getFullYear();
@@ -47,7 +45,7 @@ export default function BookingPage() {
   const [date, setDate] = useState('');
   const [timeSlot, setTimeSlot] = useState('');
   const [serviceId, setServiceId] = useState(searchParams.get('serviceId') || '');
-  const [submitted, setSubmitted] = useState(null);
+  const [submitted, setSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -82,6 +80,13 @@ export default function BookingPage() {
       </main>
     );
   }
+  if (submitted) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#F7F3ED] px-6 text-center text-[#292621]">
+        <h1 role="status" className="font-serif text-3xl">Your booking request was sent</h1>
+      </main>
+    );
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -89,7 +94,7 @@ export default function BookingPage() {
     setIsSubmitting(true);
     try {
       const formData = new FormData(event.currentTarget);
-      const booking = await createBooking({
+      await createBooking({
         artistId: artist.id,
         serviceId,
         contactName: String(formData.get('name')).trim(),
@@ -103,7 +108,7 @@ export default function BookingPage() {
         timeSlot,
         notes: String(formData.get('notes')).trim()
       }, user.email);
-      setSubmitted(booking);
+      setSubmitted(true);
     } catch (requestError) {
       setError(requestError.message || 'Unable to submit your booking request.');
     } finally {
@@ -142,20 +147,7 @@ export default function BookingPage() {
             Your request will be sent to {artist.name}.
           </p>
 
-          {submitted ? (
-            <div role="status" className="mt-7 rounded-xl border border-[#EAE3D9] bg-[#F7F3ED] p-5">
-              <h3 className="font-medium">Your booking request was sent</h3>
-              <p className="mt-2 text-sm leading-6 text-gray-600">
-                Reference: {submitted.id}
-              </p>
-              {useDemoData && (
-                <p className="mt-2 text-sm text-gray-500">Demo booking saved in this browser only.</p>
-              )}
-              <Link to="/profile" className="mt-4 inline-block text-sm font-medium text-[#A46A4E] hover:underline">
-                View my bookings
-              </Link>
-            </div>
-          ) : !user ? (
+          {!user ? (
             <p className="mt-7 rounded-xl bg-[#F7F3ED] p-5 text-sm text-gray-600">
               Log in to your customer account to request a booking.{' '}
               <Link to="/login" className="font-medium text-[#A46A4E] hover:underline">Log in</Link>
