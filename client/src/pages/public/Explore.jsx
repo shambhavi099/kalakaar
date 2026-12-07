@@ -16,7 +16,7 @@ export default function Explore() {
   const [category, setCategory] = useState(searchParams.get('category') || 'All');
   const [maxPrice, setMaxPrice] = useState(10000);
   const [minRating, setMinRating] = useState(0);
-  const [sort, setSort] = useState('popular');
+  const [sort, setSort] = useState('recommended');
   const [artists, setArtists] = useState([]);
   const [categories, setCategories] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -28,7 +28,7 @@ export default function Explore() {
     setCategory('All');
     setMaxPrice(10000);
     setMinRating(0);
-    setSort('popular');
+    setSort('recommended');
   };
 
   useEffect(() => {
@@ -119,7 +119,8 @@ export default function Explore() {
               onChange={e => setSort(e.target.value)}
               className="bg-white border border-[#EAE3D9] rounded-xl px-4 py-3 text-sm outline-none"
             >
-              <option value="popular">Recommended</option>
+              <option value="recommended">Recommended</option>
+              <option value="popular">Most popular</option>
               <option value="rating">Highest rated</option>
               <option value="price_low">Price: Low to High</option>
               <option value="price_high">Price: High to Low</option>

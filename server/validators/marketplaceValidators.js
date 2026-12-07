@@ -1,4 +1,4 @@
-const ALLOWED_SORTS = new Set(['rating', 'price_low', 'price_high', 'newest', 'popular']);
+const ALLOWED_SORTS = new Set(['recommended', 'rating', 'price_low', 'price_high', 'newest', 'popular']);
 
 function readNumber(value, field, { min = 0, max = Number.MAX_SAFE_INTEGER } = {}) {
   if (value === undefined) return { value: undefined };
@@ -31,7 +31,7 @@ function validateArtistQuery(req, res, next) {
 
   const sort = query.sort || 'newest';
   if (typeof sort !== 'string' || !ALLOWED_SORTS.has(sort)) {
-    return res.status(400).json({ success: false, message: 'sort must be rating, price_low, price_high, newest, or popular' });
+    return res.status(400).json({ success: false, message: 'sort must be recommended, rating, price_low, price_high, newest, or popular' });
   }
 
   const page = query.page === undefined ? 1 : Number(query.page);
